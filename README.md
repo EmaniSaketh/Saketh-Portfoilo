@@ -1,36 +1,98 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SakethFilms — video editor portfolio
 
-## Getting Started
+A dark, cinematic one-page portfolio for a freelance video editor: title screen,
+scroll-in portrait, filterable work grid with an in-page video lightbox, services,
+a "start a project" panel and contact. The project brief lives on its own page
+(`/brief`) with a service-first, two-step builder. Next.js 16 (App Router) +
+Tailwind CSS 4, no animation libraries.
 
-First, run the development server:
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd portfolio
+npm install      # first time only
+npm run dev      # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+npm run build && npm start   # production build locally
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Edit the content
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Everything lives in one file:
 
-## Learn More
+```
+src/content/films.ts
+```
 
-To learn more about Next.js, take a look at the following resources:
+- `hero` — the opening screen
+- `about` — portrait path, bio, quick facts
+- `featured` + `films` — the work grid
+- `services` — the five service cards
+- `tools` — the toolkit list (name, monogram, level, optional logo)
+- `quote` — timeline chips used by the brief builder
+- `email`, `phone`, `socials` — contact links
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+See `FILMS-PLACEHOLDERS.md` for everything still standing in, plus hosting advice
+for the videos.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Video fields
 
-## Deploy on Vercel
+| Field | What it is | Example |
+| --- | --- | --- |
+| `video` | File in `public/video/` (MP4, H.264 + AAC) | `"/video/reel.mp4"` |
+| `external` | YouTube, Vimeo or Instagram link | `"https://youtu.be/…"` |
+| `thumb` | Poster in `public/images/` | `"/images/brand-reel.jpg"` |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+A YouTube link gets its thumbnail automatically. A Vimeo link needs a `thumb`.
+Instagram can't be embedded, so those cards open in a new tab. Add
+`vertical: true` for 9:16 shorts, and `more` to link the other parts of a
+series. With both `video` and `external` empty, the card still opens and shows
+an "In the edit" placeholder.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Structure
+
+```
+src/
+  app/
+    layout.tsx            fonts, metadata
+    page.tsx              the single page
+    brief/page.tsx        project brief builder page
+    not-found.tsx         404
+    globals.css           palette, grain, poster sheen, reveals
+  components/films/
+    header.tsx            sticky bar, scrub progress, timecode, mobile menu
+    title-screen.tsx      "CUT TO THE GOOD PART."
+    about.tsx             portrait pop-in + bio
+    work.tsx              featured film, filters, cards, video lightbox
+    services.tsx          five service cards
+    tools.tsx             toolkit list with levels
+    start-brief.tsx       "one stop" teaser + round start button
+    brief-studio.tsx      service picker, other-services panel, live brief
+    contact.tsx           CTA, socials, footer
+  components/reveal.tsx   scroll-in wrapper (shared)
+```
+
+## The brief builder
+
+`/brief` is a two-stage flow: pick **video editing** or **video shoots**, or open
+**Other services** for content writing, reels editing, graphic design, thumbnails,
+long/short form video and a free-text “other” request. The second stage collects
+timeline, project details, references and notes, then builds a live brief that can
+be copied or emailed. The service cards and their fields live in
+`src/components/films/brief-studio.tsx`.
+
+## The old ML portfolio
+
+The previous speech/ML pages (`/projects`, `/work/[slug]`, `/experience/[slug]`)
+are still in `src/app` and `src/components`, but `next.config.ts` redirects them
+to `/#work`, so they are not reachable or linked. `src/content/site.ts` and
+`PLACEHOLDERS.md` still describe them if you want to restore that site later.
+
+## Deploy
+
+1. Push this folder to a GitHub repo.
+2. On Vercel: **Add New → Project → import the repo**.
+3. Root directory: `portfolio` (if the repo root is the parent folder).
+4. Deploy. Set `NEXT_PUBLIC_SITE_URL` once the real domain exists.

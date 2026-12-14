@@ -1,26 +1,430 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-bg: #050505;
+  --color-bg-2: #080807;
+  --color-panel: #0e0d0c;
+  --color-panel-2: #141210;
+  --color-line: #2a2724;
+  --color-line-soft: #1b1917;
+  --color-ink: #f4efe9;
+  --color-muted: #a39b91;
+  --color-dim: #6f675e;
+  --color-accent: #ff6a1f;
+  --color-accent-soft: #ff8a4d;
+  --color-ink-on-accent: #120600;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-manrope);
+  --font-display: var(--font-big-shoulders);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 96px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-ink-on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  dialog::backdrop {
+    background: rgba(0, 0, 0, 0.86);
+    backdrop-filter: blur(4px);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ---------- surfaces ---------- */
+
+/* fixed film grain over the whole page */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* warm light bleeding in from one corner */
+.ember-glow {
+  background: radial-gradient(
+    900px 560px at 82% -12%,
+    rgba(255, 106, 31, 0.14),
+    transparent 68%
+  );
+}
+
+/* soft dark edges, like a lens */
+.vignette {
+  background: radial-gradient(
+    120% 90% at 50% 40%,
+    transparent 45%,
+    rgba(0, 0, 0, 0.65) 100%
+  );
+}
+
+.hairline-grid {
+  background-image:
+    linear-gradient(to right, rgba(244, 239, 233, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 239, 233, 0.03) 1px, transparent 1px);
+  background-size: 76px 76px;
+}
+
+/* letterbox rules top and bottom of the hero */
+.letterbox::before,
+.letterbox::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-line), transparent);
+}
+
+.letterbox::before {
+  top: 0;
+}
+
+.letterbox::after {
+  bottom: 0;
+}
+
+/* ---------- video poster ---------- */
+
+.poster::before {
+  content: "";
+  position: absolute;
+  inset: -42%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.3;
+  background: conic-gradient(
+    from 20deg,
+    transparent 0 58%,
+    var(--tint, #ff6a1f) 78%,
+    transparent 100%
+  );
+  transition:
+    transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s;
+}
+
+.poster:hover::before,
+.poster:focus-visible::before {
+  transform: rotate(140deg);
+  opacity: 0.62;
+}
+
+/* play triangle drawn in CSS so it stays crisp at any size */
+.play-mark::after {
+  content: "";
+  display: block;
+  width: 0;
+  height: 0;
+  margin-left: 3px;
+  border-left: 15px solid var(--color-ink-on-accent);
+  border-block: 9px solid transparent;
+}
+
+/* fake clapperboard stripe on the quote slate */
+.clapper {
+  background: repeating-linear-gradient(
+    115deg,
+    var(--color-ink) 0 26px,
+    var(--color-bg) 26px 52px
+  );
+}
+
+/* ---------- portrait pop-in ---------- */
+
+.portrait-pop {
+  transform: scale(var(--s, 0.82)) rotate(var(--r, -4deg));
+  opacity: var(--o, 0.55);
+  transform-origin: 50% 78%;
+  will-change: transform, opacity;
+}
+
+/* ---------- entrance on load (hero, no JS needed) ---------- */
+
+.rise {
+  animation: rise 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- reveal on scroll ---------- */
+
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+[data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* spotlight that follows the pointer across a card */
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.35s;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 106, 31, 0.12),
+    transparent 62%
+  );
+  pointer-events: none;
+}
+
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+/* live pulse dot */
+.pulse-dot {
+  position: relative;
+}
+
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 106, 31, 0.55);
+  animation: pulse 2.4s ease-out infinite;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.7);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+
+/* small CTA that breathes a warm light */
+.cta-glow {
+  animation: cta-glow 3.2s ease-in-out infinite;
+}
+
+@keyframes cta-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 106, 31, 0);
+  }
+  50% {
+    box-shadow: 0 0 26px -6px rgba(255, 106, 31, 0.55);
+  }
+}
+
+/* ---------- big round start button ---------- */
+
+.brief-orb-glow {
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 106, 31, 0.32) 0%,
+    rgba(255, 106, 31, 0.1) 45%,
+    transparent 72%
+  );
+  filter: blur(18px);
+  animation: orb-glow 4.8s ease-in-out infinite;
+}
+
+@keyframes orb-glow {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+
+.brief-orb-spin {
+  animation: orb-spin 34s linear infinite;
+}
+
+/* one bright arc orbiting the button */
+.brief-orb-arc {
+  border-radius: 999px;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 290deg,
+    rgba(255, 106, 31, 0.05) 300deg,
+    rgba(255, 106, 31, 0.95) 352deg,
+    transparent 360deg
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 2px),
+    #000 calc(100% - 1px)
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - 2px),
+    #000 calc(100% - 1px)
+  );
+  animation: orb-spin 7s linear infinite;
+}
+
+.brief-orb-spin-rev {
+  animation: orb-spin 46s linear infinite reverse;
+}
+
+@keyframes orb-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* underline that grows on hover */
+.link-line {
+  position: relative;
+}
+
+.link-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.link-line:hover::after,
+.link-line:focus-visible::after {
+  transform: scaleX(1);
+}
+
+/* horizontal strips without a visible bar */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* dashed placeholder for media the owner hasn't supplied yet */
+.media-slot {
+  background-image: repeating-linear-gradient(
+    135deg,
+    #15130f 0 8px,
+    #100f0c 8px 16px
+  );
+}
+
+/* ---------- legacy utilities still used by the archived ML pages ---------- */
+
+.hero-glow {
+  background: radial-gradient(
+    900px 520px at 74% -10%,
+    rgba(255, 106, 31, 0.1),
+    transparent 68%
+  );
+}
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.glow-pulse {
+  animation: glow-pulse 7s ease-in-out infinite;
+}
+
+.tape {
+  display: flex;
+  width: max-content;
+  animation: tape 42s linear infinite;
+}
+
+.tape-reverse {
+  animation-direction: reverse;
+}
+
+@keyframes tape {
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .portrait-pop {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .poster::before {
+    display: none;
+  }
 }
