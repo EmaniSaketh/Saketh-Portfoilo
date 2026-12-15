@@ -59,6 +59,7 @@ src/
     layout.tsx            fonts, metadata
     page.tsx              the single page
     brief/page.tsx        project brief builder page
+    thanks/page.tsx       "thank you" confirmation after sending a brief
     not-found.tsx         404
     globals.css           palette, grain, poster sheen, reveals
   components/films/
@@ -92,7 +93,7 @@ to `/#work`, so they are not reachable or linked. `src/content/site.ts` and
 
 ## Deploy
 
-Live now: **https://portfolio-phi-amber-95ioox64nz.vercel.app**
+Live now: **https://sakethfilms.vercel.app**
 
 The folder is linked to the Vercel project `emanisakeths-projects/portfolio`.
 To publish an update:

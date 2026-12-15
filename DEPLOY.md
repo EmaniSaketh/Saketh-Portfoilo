@@ -7,10 +7,14 @@ The repo is initialised and committed on `main`, inside `portfolio/`.
 
 ## Live deployment
 
-- **Production URL:** <https://portfolio-phi-amber-95ioox64nz.vercel.app>
+- **Production URL:** <https://sakethfilms.vercel.app>
 - **Vercel project:** `emanisakeths-projects/portfolio`
-- The folder is already linked (`.vercel/project.json`), Vercel Authentication
-  is off, and `NEXT_PUBLIC_SITE_URL` is set for Production.
+- The folder is already linked (`.vercel/project.json`) and Vercel
+  Authentication is off. The canonical URL lives in `src/app/layout.tsx`
+  (`SITE_URL`), which falls back to `https://sakethfilms.vercel.app`, so no
+  `NEXT_PUBLIC_SITE_URL` variable is needed.
+- Old long link (`portfolio-phi-amber-95ioox64nz.vercel.app`) still resolves to
+  the same deployment; `sakethfilms.vercel.app` is the one to share.
 - **Publish an update:**
 
 ```bash
