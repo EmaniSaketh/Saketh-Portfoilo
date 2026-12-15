@@ -6,15 +6,9 @@ rather than a broken player.
 
 ## 1. Portrait
 
-1. Drop the photo at `public/images/portrait.jpg` (4:5 crop works best).
-2. In `src/content/films.ts` → `about.portrait`, set:
-
-```ts
-portrait: "/images/portrait.jpg",
-```
-
-Until then the About section shows a placeholder frame (it still does the
-scroll pop-in animation).
+Done — `public/images/portrait.jpg` is a 900 × 1125 (4:5) crop and
+`about.portrait` in `src/content/films.ts` points at it. To swap the photo,
+replace that file with another 4:5 image and redeploy.
 
 ## 2. Films
 
