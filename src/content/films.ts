@@ -128,9 +128,7 @@ export const site: Site = {
       "I've handled social media as a media intern at HITAM and as PR lead for the college's Hackathon Club and IUCEE EWB chapter, planning campaigns, promos, countdowns and recap reels.",
       "I edit in Premiere Pro, CapCut and VN, design in Canva, and speak English, Hindi and Telugu. I'm also studying B.Tech Computer Science at HITAM.",
     ],
-    /* TODO(you): drop the photo in /public/images/portrait.jpg and set
-       portrait: "/images/portrait.jpg" here. Until then a placeholder shows. */
-    portrait: undefined,
+    portrait: "/images/portrait.jpg",
     facts: [
       { label: "Based in", value: "Hyderabad, India" },
       { label: "Focus", value: "Shoots · events · reels" },

@@ -190,8 +190,8 @@ function FilmMedia({ film }: { film: Film }) {
 export function WorkGrid() {
   const [filter, setFilter] = useState<Filter>(ALL);
   const [active, setActive] = useState<Film | null>(null);
+  const [archiveOpen, setArchiveOpen] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const youtube = site.socials.find((social) => social.label === "YouTube");
 
   const visible = useMemo(
     () =>
@@ -201,19 +201,42 @@ export function WorkGrid() {
     [filter],
   );
 
+  /* The on-site archive: every film, plus the other cuts in the featured series. */
+  const archive = useMemo<Film[]>(() => {
+    const series: Film[] = (site.featured.more ?? []).map((item, i) => {
+      const [name, runtime] = item.label.split(" · ");
+      return {
+        slug: `hitam-usp-${String(i + 2).padStart(2, "0")}`,
+        title: name,
+        client: site.featured.client,
+        category: site.featured.category,
+        duration: runtime,
+        year: site.featured.year,
+        blurb: `${site.featured.title} — cut ${i + 2} of ${
+          (site.featured.more?.length ?? 0) + 1
+        }, from the same campus shoot.`,
+        external: item.href,
+        tint: site.featured.tint,
+      };
+    });
+    return [site.featured, ...series, ...site.films];
+  }, []);
+
+  const open = archiveOpen || active !== null;
+
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (active && !dialog.open) dialog.showModal();
-    if (!active && dialog.open) dialog.close();
-  }, [active]);
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
 
   useEffect(() => {
-    document.body.style.overflow = active ? "hidden" : "";
+    document.body.style.overflow = open ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
-  }, [active]);
+  }, [open]);
 
   return (
     <section
@@ -232,7 +255,7 @@ export function WorkGrid() {
           </div>
           <p className="max-w-[34ch] text-[13px] leading-relaxed text-muted">
             Recent cuts for brands, campuses and creators. Press play on any
-            card — the full archive is on YouTube.
+            card — the full archive opens right here.
           </p>
         </div>
       </Reveal>
@@ -334,28 +357,38 @@ export function WorkGrid() {
         ))}
       </div>
 
-      <div className="mt-14 flex justify-center">
-        {youtube ? (
-          <a
-            href={youtube.href}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="cta-glow inline-flex items-center gap-2.5 border border-accent/40 bg-accent/[0.06] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-accent transition-colors hover:border-accent hover:bg-accent hover:text-ink-on-accent"
-          >
-            <span className="pulse-dot relative block h-1.5 w-1.5 rounded-full bg-accent" />
-            More works
-            <span aria-hidden>↗</span>
-          </a>
-        ) : null}
+      <div className="mt-14 flex flex-col items-center gap-3">
+        <button
+          type="button"
+          onClick={() => setArchiveOpen(true)}
+          className="cta-glow inline-flex items-center gap-2.5 border border-accent/40 bg-accent/[0.06] px-5 py-3 font-mono text-[10px] uppercase tracking-[0.16em] text-accent transition-colors hover:border-accent hover:bg-accent hover:text-ink-on-accent"
+        >
+          <span className="pulse-dot relative block h-1.5 w-1.5 rounded-full bg-accent" />
+          More works
+          <span aria-hidden>→</span>
+        </button>
+        <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-dim">
+          {archive.length} films · plays on this page
+        </p>
       </div>
 
       <dialog
         ref={dialogRef}
-        onClose={() => setActive(null)}
-        onClick={(event) => {
-          if (event.target === dialogRef.current) setActive(null);
+        onClose={() => {
+          setActive(null);
+          setArchiveOpen(false);
         }}
-        className="m-auto max-h-[calc(100svh-24px)] w-[min(760px,calc(100vw-24px))] max-w-none overflow-y-auto border border-line bg-panel p-0 text-ink"
+        onClick={(event) => {
+          if (event.target === dialogRef.current) {
+            setActive(null);
+            setArchiveOpen(false);
+          }
+        }}
+        className={`m-auto max-h-[calc(100svh-24px)] max-w-none overflow-y-auto border border-line bg-panel p-0 text-ink ${
+          active
+            ? "w-[min(760px,calc(100vw-24px))]"
+            : "w-[min(1040px,calc(100vw-24px))]"
+        }`}
       >
         {active ? (
           <div>
@@ -418,6 +451,16 @@ export function WorkGrid() {
               ) : null}
 
               <div className="flex flex-wrap items-center gap-3 border-t border-line pt-4">
+                {archiveOpen ? (
+                  <button
+                    type="button"
+                    onClick={() => setActive(null)}
+                    className="inline-flex items-center gap-2 border border-line px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink transition-colors hover:border-accent hover:text-accent"
+                  >
+                    <span aria-hidden>←</span>
+                    All works
+                  </button>
+                ) : null}
                 {active.external ? (
                   <a
                     href={active.external}
@@ -431,12 +474,74 @@ export function WorkGrid() {
                 ) : null}
                 <button
                   type="button"
-                  onClick={() => setActive(null)}
+                  onClick={() => {
+                    setActive(null);
+                    setArchiveOpen(false);
+                  }}
                   className="inline-flex items-center gap-2 bg-accent px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-on-accent transition-colors hover:bg-accent-soft"
                 >
                   Close
                 </button>
               </div>
+            </div>
+          </div>
+        ) : archiveOpen ? (
+          <div className="p-5 sm:p-7">
+            <div className="flex items-start justify-between gap-4 border-b border-line pb-5">
+              <div>
+                <p className="font-mono text-[9.5px] uppercase tracking-[0.18em] text-accent">
+                  Archive
+                </p>
+                <h3 className="mt-2 font-display text-[36px] font-black uppercase leading-none tracking-wide text-ink sm:text-[46px]">
+                  All works
+                </h3>
+                <p className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-dim">
+                  {archive.length} films · pick one to play it right here
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setArchiveOpen(false)}
+                aria-label="Close archive"
+                className="grid h-9 w-9 shrink-0 place-items-center border border-line font-mono text-[13px] text-ink transition-colors hover:border-accent hover:text-accent"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="mt-6 grid gap-x-4 gap-y-7 sm:grid-cols-2 lg:grid-cols-3">
+              {archive.map((film) => (
+                <button
+                  key={film.slug}
+                  type="button"
+                  onClick={() => setActive(film)}
+                  className="group w-full text-left"
+                  aria-label={`Play ${film.title}`}
+                >
+                  <FilmPoster
+                    film={film}
+                    className="aspect-video border border-line transition-colors duration-300 group-hover:border-accent"
+                  >
+                    {film.duration ? (
+                      <span className="absolute bottom-2.5 right-2.5 z-10 bg-black/70 px-1.5 py-0.5 font-mono text-[9.5px] tracking-[0.08em] text-ink backdrop-blur-sm">
+                        {film.duration}
+                      </span>
+                    ) : null}
+                    <span className="play-mark absolute left-1/2 top-1/2 z-10 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-ink text-ink-on-accent transition-transform duration-300 group-hover:scale-110" />
+                  </FilmPoster>
+                  <span className="mt-3 flex items-baseline justify-between gap-3">
+                    <span className="font-display text-[19px] font-bold uppercase leading-none tracking-wide text-ink transition-colors duration-300 group-hover:text-accent">
+                      {film.title}
+                    </span>
+                    <span className="shrink-0 font-mono text-[9px] uppercase tracking-[0.08em] text-dim">
+                      {film.client}
+                    </span>
+                  </span>
+                  <span className="mt-1.5 block font-mono text-[8.5px] uppercase tracking-[0.16em] text-dim">
+                    {film.category}
+                  </span>
+                </button>
+              ))}
             </div>
           </div>
         ) : null}

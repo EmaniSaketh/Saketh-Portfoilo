@@ -153,11 +153,22 @@ export function BriefStudio() {
     notes,
   ]);
 
+  const subject = `Project brief — ${serviceLabel || "SakethFilms"}${
+    name.trim() ? ` — ${name.trim()}` : ""
+  }`;
   const mailto = `mailto:${site.email}?subject=${encodeURIComponent(
-    `Project brief — ${serviceLabel || "SakethFilms"}${
-      name.trim() ? ` — ${name.trim()}` : ""
-    }`,
+    subject,
   )}&body=${encodeURIComponent(brief)}`;
+  /* mailto: does nothing on machines without a mail app, so offer the web inboxes too */
+  const gmail = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+    site.email,
+  )}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(brief)}`;
+  const whatsapp = `https://wa.me/${site.phone.replace(/\D/g, "")}?text=${encodeURIComponent(
+    brief,
+  )}`;
+  const instagram =
+    site.socials.find((social) => social.label === "Instagram")?.href ??
+    "https://www.instagram.com/sakethfilms/";
 
   const choose = (id: string, title = "", detail = "") => {
     setServiceId(id);
@@ -692,6 +703,36 @@ export function BriefStudio() {
             >
               Email it to me <span aria-hidden>↗</span>
             </a>
+
+            <p className="mt-5 text-center font-mono text-[9px] uppercase tracking-[0.16em] text-dim">
+              Or send it straight from
+            </p>
+            <div className="mt-2.5 grid grid-cols-3 gap-2">
+              <a
+                href={gmail}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="inline-flex items-center justify-center gap-1.5 border border-line px-2 py-3 font-mono text-[10px] uppercase tracking-[0.1em] text-muted transition-colors hover:border-accent hover:text-accent"
+              >
+                Gmail <span aria-hidden>↗</span>
+              </a>
+              <a
+                href={whatsapp}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="inline-flex items-center justify-center gap-1.5 border border-line px-2 py-3 font-mono text-[10px] uppercase tracking-[0.1em] text-muted transition-colors hover:border-accent hover:text-accent"
+              >
+                WhatsApp <span aria-hidden>↗</span>
+              </a>
+              <a
+                href={instagram}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="inline-flex items-center justify-center gap-1.5 border border-line px-2 py-3 font-mono text-[10px] uppercase tracking-[0.1em] text-muted transition-colors hover:border-accent hover:text-accent"
+              >
+                Instagram <span aria-hidden>↗</span>
+              </a>
+            </div>
           </div>
 
           <p
@@ -700,7 +741,7 @@ export function BriefStudio() {
             className="mt-4 min-h-[1.3em] max-w-[46ch] text-center text-[11.5px] leading-relaxed text-muted"
           >
             {status ||
-              "Nothing is sent automatically — copy the brief or open it in your email app."}
+              "Nothing is sent automatically — copy the brief, or open it in Gmail, WhatsApp or your mail app."}
           </p>
         </div>
       </div>
