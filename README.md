@@ -92,7 +92,16 @@ to `/#work`, so they are not reachable or linked. `src/content/site.ts` and
 
 ## Deploy
 
-1. Push this folder to a GitHub repo.
-2. On Vercel: **Add New → Project → import the repo**.
-3. Root directory: `portfolio` (if the repo root is the parent folder).
-4. Deploy. Set `NEXT_PUBLIC_SITE_URL` once the real domain exists.
+Live now: **https://portfolio-phi-amber-95ioox64nz.vercel.app**
+
+The folder is linked to the Vercel project `emanisakeths-projects/portfolio`.
+To publish an update:
+
+```bash
+cd portfolio
+npx vercel --prod --yes
+```
+
+For automatic deploys on every Git push (recommended long-term), see
+`DEPLOY.md` — it covers connecting GitHub, setting the canonical URL and adding
+a custom domain.
