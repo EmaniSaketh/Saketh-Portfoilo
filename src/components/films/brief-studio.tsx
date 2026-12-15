@@ -758,6 +758,15 @@ export function BriefStudio() {
           >
             {status || "Nothing sends until you press send."}
           </p>
+
+          <Link
+            href="/thanks"
+            className="cta-glow mt-5 inline-flex w-full max-w-[380px] items-center justify-center gap-2.5 border border-accent/40 bg-accent/[0.06] px-6 py-4 font-mono text-[11px] uppercase tracking-[0.16em] text-accent transition-colors hover:border-accent hover:bg-accent hover:text-ink-on-accent"
+          >
+            <span className="pulse-dot relative block h-1.5 w-1.5 rounded-full bg-accent" />
+            I&apos;ve sent it — continue
+            <span aria-hidden>→</span>
+          </Link>
         </div>
       </div>
     </section>

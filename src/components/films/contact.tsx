@@ -79,10 +79,7 @@ export function ContactFilm() {
           ))}
         </div>
 
-        <footer className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
-          <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-dim">
-            © 2026 {site.brand.name} · {site.location}
-          </p>
+        <footer className="mt-14 flex flex-wrap items-center justify-end gap-4 border-t border-line pt-6">
           <a
             href="#home"
             className="link-line font-mono text-[9.5px] uppercase tracking-[0.14em] text-muted transition-colors hover:text-ink"

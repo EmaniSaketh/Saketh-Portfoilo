@@ -19,10 +19,7 @@ export default function BriefPage() {
       </main>
 
       <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-between gap-4 px-5 py-8 sm:px-8">
-          <p className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-dim">
-            © 2026 {site.brand.name} · {site.location}
-          </p>
+        <div className="mx-auto flex max-w-[1120px] flex-wrap items-center justify-end gap-4 px-5 py-8 sm:px-8">
           <div className="flex items-center gap-6">
             <a
               href={`mailto:${site.email}`}
