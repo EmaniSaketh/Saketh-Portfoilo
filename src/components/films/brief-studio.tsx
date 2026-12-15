@@ -166,9 +166,12 @@ export function BriefStudio() {
   const whatsapp = `https://wa.me/${site.phone.replace(/\D/g, "")}?text=${encodeURIComponent(
     brief,
   )}`;
-  const instagram =
-    site.socials.find((social) => social.label === "Instagram")?.href ??
-    "https://www.instagram.com/sakethfilms/";
+  /* Instagram can't prefill a DM — ig.me opens the chat directly instead. */
+  const instagramHref =
+    site.socials.find((social) => social.label === "Instagram")?.href ?? "";
+  const instagramHandle =
+    instagramHref.split("/").filter(Boolean).pop() ?? "sakethfilms";
+  const instagramDm = `https://ig.me/m/${instagramHandle}`;
 
   const choose = (id: string, title = "", detail = "") => {
     setServiceId(id);
@@ -217,6 +220,13 @@ export function BriefStudio() {
       }
       setStatus("Selected — copy it with your device's copy option.");
     }
+  };
+
+  /* Instagram can't prefill a DM, so copy the brief as the chat opens. */
+  const copyForDm = () => {
+    if (!navigator.clipboard?.writeText) return;
+    navigator.clipboard.writeText(brief).catch(() => {});
+    setStatus("Brief copied — paste it into the Instagram chat.");
   };
 
   /* ---------------- step one: pick a service ---------------- */
@@ -725,14 +735,20 @@ export function BriefStudio() {
                 WhatsApp <span aria-hidden>↗</span>
               </a>
               <a
-                href={instagram}
+                href={instagramDm}
                 target="_blank"
                 rel="noreferrer noopener"
+                onClick={copyForDm}
                 className="inline-flex items-center justify-center gap-1.5 border border-line px-2 py-3 font-mono text-[10px] uppercase tracking-[0.1em] text-muted transition-colors hover:border-accent hover:text-accent"
               >
                 Instagram <span aria-hidden>↗</span>
               </a>
             </div>
+            <p className="mt-3 text-center font-mono text-[9px] leading-relaxed tracking-[0.1em] text-dim">
+              Gmail and WhatsApp open a filled draft — just hit send.
+              <br />
+              Instagram copies the brief and opens our chat.
+            </p>
           </div>
 
           <p
@@ -740,8 +756,7 @@ export function BriefStudio() {
             aria-live="polite"
             className="mt-4 min-h-[1.3em] max-w-[46ch] text-center text-[11.5px] leading-relaxed text-muted"
           >
-            {status ||
-              "Nothing is sent automatically — copy the brief, or open it in Gmail, WhatsApp or your mail app."}
+            {status || "Nothing sends until you press send."}
           </p>
         </div>
       </div>
